@@ -1,0 +1,93 @@
+openapi: 3.1.0
+info:
+  title: CiteRight API
+  version: 0.1.0
+  description: Planned production contract. The current static prototype exposes no API.
+  x-status: not-implemented
+servers:
+  - url: https://example.invalid/api/v1
+    description: Placeholder only
+security:
+  - bearerAuth: []
+paths:
+  /projects:
+    get:
+      summary: List projects
+      operationId: listProjects
+      x-status: not-implemented
+      responses:
+        "200":
+          description: Project page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Project"}}
+    post:
+      summary: Create a project
+      operationId: createProject
+      x-status: not-implemented
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CreateProject"}
+      responses:
+        "201": {description: Created}
+  /projects/{projectId}/runs:
+    post:
+      summary: Start a monitoring run
+      operationId: createRun
+      x-status: not-implemented
+      parameters:
+        - {name: projectId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      responses:
+        "202": {description: Accepted}
+  /runs/{runId}:
+    get:
+      summary: Get run status and evidence links
+      operationId: getRun
+      x-status: not-implemented
+      parameters:
+        - {name: runId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: Run
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Run"}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 8, maxLength: 255}
+  schemas:
+    Project:
+      type: object
+      required: [id, name, brandName]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        brandName: {type: string}
+    CreateProject:
+      type: object
+      required: [name, brandName]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 120}
+        brandName: {type: string, minLength: 1, maxLength: 120}
+    Run:
+      type: object
+      required: [id, projectId, status]
+      properties:
+        id: {type: string, format: uuid}
+        projectId: {type: string, format: uuid}
+        status: {type: string, enum: [queued, running, partially_succeeded, succeeded, failed, cancelling, cancelled]}
